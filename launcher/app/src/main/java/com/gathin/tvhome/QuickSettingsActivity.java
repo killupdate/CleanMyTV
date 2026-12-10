@@ -40,15 +40,51 @@ public final class QuickSettingsActivity extends Activity {
         }
         findViewById(R.id.scrim).setOnClickListener(v -> finish());
         LinearLayout rows = findViewById(R.id.rows);
-        addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
-        addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
-        addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, new Intent(this, NetworkSettingsActivity.class));
-        addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
-                SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
-        // Through Home, so it rebuilds with the new choices when Launcher settings closes.
-        addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
-                new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
-        rows.getChildAt(0).requestFocus();
+        android.content.SharedPreferences prefs = getSharedPreferences(QuickControlOrder.PREFS, MODE_PRIVATE);
+        String oldFocus = prefs.getString("last_focus", "");
+        View toFocus = null;
+        for (String id : QuickControlOrder.ordered(prefs)) {
+            if (!QuickControlOrder.visible(prefs, id)) continue;
+            switch (id) {
+                case QuickControlOrder.SYSTEM:
+                    addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0,
+                            SystemSettings.intent(this, Settings.ACTION_SETTINGS));
+                    break;
+                case QuickControlOrder.PICTURE:
+                    addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0,
+                            SystemSettings.displayIntent(this));
+                    break;
+                case QuickControlOrder.NETWORK:
+                    addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0,
+                            new Intent(this, NetworkSettingsActivity.class));
+                    break;
+                case QuickControlOrder.APPS:
+                    addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
+                            SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
+                    break;
+                case QuickControlOrder.LAUNCHER:
+                    addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
+                            new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
+                    break;
+                default: continue;
+            }
+            View item = rows.getChildAt(rows.getChildCount() - 1);
+            item.setTag(id);
+            item.setOnFocusChangeListener((view, focused) -> {
+                if (focused) prefs.edit().putString("last_focus", id).apply();
+            });
+            if (id.equals(oldFocus)) toFocus = item;
+        }
+        // The editor is always available, even if the user hides all five actions.
+        addRow(rows, R.drawable.ic_settings, R.string.quick_controls_manage, 0,
+                new Intent(this, QuickControlsActivity.class));
+        View edit = rows.getChildAt(rows.getChildCount() - 1);
+        edit.setOnFocusChangeListener((view, focused) -> {
+            if (focused) prefs.edit().putString("last_focus", "edit").apply();
+        });
+        if ("edit".equals(oldFocus)) toFocus = edit;
+        if (toFocus == null && rows.getChildCount() > 0) toFocus = rows.getChildAt(0);
+        if (toFocus != null) toFocus.requestFocus();
     }
 
     /** Settings pressed again while the panel is up. */
