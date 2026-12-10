@@ -160,4 +160,11 @@
     <string name="clock_format_24">24-hour</string>
     <string name="stock_home">Stock ASANO home</string>
     <string name="automotive_tiles_menu" translatable="false">Внешний вид → Плитки приложений</string>
+    <string name="quick_controls_manage">Arrange quick controls</string>
+    <string name="quick_controls_visible">Shown</string>
+    <string name="quick_controls_hidden">Hidden</string>
+    <string name="quick_controls_up">Move up</string>
+    <string name="quick_controls_down">Move down</string>
+    <string name="quick_controls_hide">Hide</string>
+    <string name="quick_controls_show">Show</string>
 </resources>
