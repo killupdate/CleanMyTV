@@ -106,7 +106,7 @@ public final class NetworkSettingsActivity extends Activity {
                     }
                 }
             }
-        } catch (Exception | SecurityException ignored) {
+        } catch (Exception ignored) {
             // The UI can still open the OS network settings when reading interfaces is restricted.
         }
         Collections.sort(interfaces);
