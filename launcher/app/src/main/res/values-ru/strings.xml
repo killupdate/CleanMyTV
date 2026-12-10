@@ -156,4 +156,11 @@
     <string name="clock_format_12">12-часовой</string>
     <string name="clock_format_24">24-часовой</string>
     <string name="stock_home">Штатный экран ASANO</string>
+    <string name="quick_controls_manage">Настроить кнопки</string>
+    <string name="quick_controls_visible">Отображается</string>
+    <string name="quick_controls_hidden">Скрыта</string>
+    <string name="quick_controls_up">Переместить выше</string>
+    <string name="quick_controls_down">Переместить ниже</string>
+    <string name="quick_controls_hide">Скрыть</string>
+    <string name="quick_controls_show">Показать</string>
 </resources>
