@@ -19,8 +19,13 @@ final class QuickControlOrder {
     private QuickControlOrder() {}
 
     static List<String> ordered(SharedPreferences prefs) {
+        return orderedFrom(prefs.getString("order", ""));
+    }
+
+    /** Pure function for fast JVM tests without a device. */
+    static List<String> orderedFrom(String saved) {
         LinkedHashSet<String> ids = new LinkedHashSet<>();
-        String saved = prefs.getString("order", "");
+        if (saved == null) saved = "";
         for (String id : saved.split(",")) {
             if (DEFAULT.contains(id)) ids.add(id);
         }
@@ -37,12 +42,28 @@ final class QuickControlOrder {
     }
 
     static void move(SharedPreferences prefs, String id, int direction) {
-        List<String> order = ordered(prefs);
+        String old = prefs.getString("order", "");
+        String next = moved(old, id, direction);
+        if (!old.equals(next)) prefs.edit().putString("order", next).apply();
+    }
+
+    /** Pure function: preserves known actions exactly once, swaps only adjacent entries. */
+    static String moved(String saved, String id, int direction) {
+        List<String> order = orderedFrom(saved);
         int from = order.indexOf(id);
         int to = from + (direction < 0 ? -1 : 1);
-        if (direction == 0 || from < 0 || to < 0 || to >= order.size()) return;
+        if (direction == 0 || from < 0 || to < 0 || to >= order.size()) return join(order);
         order.set(from, order.get(to));
         order.set(to, id);
-        prefs.edit().putString("order", android.text.TextUtils.join(",", order)).apply();
+        return join(order);
+    }
+
+    private static String join(List<String> order) {
+        StringBuilder out = new StringBuilder();
+        for (String id : order) {
+            if (out.length() != 0) out.append(',');
+            out.append(id);
+        }
+        return out.toString();
     }
 }
